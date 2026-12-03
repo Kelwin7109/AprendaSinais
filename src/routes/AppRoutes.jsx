@@ -29,11 +29,15 @@ const routes = {
 
 export default function AppRoutes() {
   const [page, setPage] = useState(() => window.location.pathname === '/redefinir-senha' ? 'redefinir-senha' : 'home');
+  const [pageRevision, setPageRevision] = useState(0);
   const [ready, setReady] = useState(false);
   const Page = routes[page] ?? HomePage;
 
   useEffect(() => {
-    const handleNavigation = (event) => setPage(event.detail);
+    const handleNavigation = (event) => {
+      setPage(event.detail);
+      setPageRevision((revision) => revision + 1);
+    };
     window.addEventListener('aprenda-sinais:navigate', handleNavigation);
     let active = true;
     Promise.resolve(window.aprendaSinaisSessionReady)
@@ -49,5 +53,5 @@ export default function AppRoutes() {
     };
   }, []);
 
-  return ready ? <Page /> : <main className="p-8 text-center text-slate-600">Carregando sua conta...</main>;
+  return ready ? <Page key={`${page}-${pageRevision}`} /> : <main className="p-8 text-center text-slate-600">Carregando sua conta...</main>;
 }
