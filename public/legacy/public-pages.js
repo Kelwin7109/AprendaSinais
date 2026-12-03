@@ -24,10 +24,6 @@
                     Conecte-se com a comunidade surda, desenvolva habilidades valiosas e promova a inclusão social no Brasil através do nosso mini curso de Língua Brasileira de Sinais.
                   </p>
                   <div class="flex flex-col items-center justify-center gap-4 pt-1 sm:flex-row lg:justify-start">
-                    <button onclick="loginDemo()" class="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-4 text-base font-black text-slate-950 shadow-lg shadow-amber-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-amber-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 sm:w-auto">
-                      <i data-lucide="zap" class="w-5 h-5"></i>
-                      <span>Acessar como Aluno Demo</span>
-                    </button>
                     <button onclick="navigateTo('cadastro')" class="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-7 py-4 text-base font-extrabold text-white shadow-lg shadow-brand-700/25 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-800 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 sm:w-auto">
                       <span>Criar Conta Gratuita</span>
                       <i data-lucide="arrow-right" class="w-5 h-5"></i>
@@ -136,7 +132,6 @@
                 </div>
                 <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
                   <button onclick="navigateTo('cadastro')" class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-sm font-extrabold text-brand-900 shadow-xl transition hover:-translate-y-0.5 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50">Criar conta gratuita <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
-                  <button onclick="loginDemo()" class="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"><i data-lucide="zap" class="h-4 w-4"></i>Explorar como aluno demo</button>
                 </div>
               </div>
             </section>
@@ -156,7 +151,6 @@
                   <ul class="space-y-2 text-xs">
                     <li><button onclick="navigateTo('home')" class="hover:text-white transition">Início</button></li>
                     <li><button onclick="navigateTo('sobre')" class="hover:text-white transition">Sobre nós</button></li>
-                    <li><button onclick="loginDemo()" class="hover:text-white transition">Modo Demo</button></li>
                   </ul>
                 </div>
                 <div>
@@ -227,19 +221,6 @@
                     <h1 class="text-2xl font-black text-slate-900 hc-text">Acesse sua Conta</h1>
                     <p class="text-xs text-slate-500">Entre para continuar sua jornada de aprendizado</p>
                   </div>
-
-                  <!-- 1-Click Fast Login Banner -->
-                  <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-2">
-                    <p class="text-xs font-bold text-amber-900 flex items-center space-x-1.5">
-                      <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
-                      <span>Acesso Instantâneo em 1-Clique:</span>
-                    </p>
-                    <button onclick="loginDemo()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-2.5 rounded-xl shadow-sm text-xs transition flex items-center justify-center space-x-2">
-                      <i data-lucide="zap" class="w-4 h-4"></i>
-                      <span>Acessar como Aluno Demo (Ana Silva)</span>
-                    </button>
-                  </div>
-
                   <div>
                     <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">Escolha seu portal</p>
                     <div role="group" aria-label="Tipo de acesso" class="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1.5">

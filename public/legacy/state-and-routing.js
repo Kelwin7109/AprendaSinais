@@ -5,26 +5,26 @@
     const DEFAULT_STATE = {
       user: {
         id: null,
-        name: "Ana Silva",
-        email: "ana.silva@exemplo.com",
-        bio: "Entusiasta de inclusão social, estudante de Libras e educadora apaixonada.",
-        level: "Nível 1 - Aprendiz de Sinais",
+        name: "",
+        email: "",
+        bio: "",
+        level: "Iniciante",
         avatar: "",
         notificationsEnabled: true
       },
       isAuthenticated: false,
-      currentStepId: 5, // Step 5 is currently in progress
-      completedSteps: [1, 2, 3, 4], // 4/10 finished (40%)
-      studyTimeMinutes: 225, // 3h 45min
-      streakDays: 5,
-      exerciseAccuracy: 88,
-      activePage: 'dashboard',
-      activeCourseStep: 5
+      currentStepId: 1,
+      completedSteps: [],
+      studyTimeMinutes: 0,
+      streakDays: 0,
+      exerciseAccuracy: 0,
+      activePage: 'home',
+      activeCourseStep: 1
     };
 
     // Load or initialize persistent state
     const STATE_KEY = 'aprenda_sinais_v2_state';
-    let state = JSON.parse(localStorage.getItem(STATE_KEY)) || { ...DEFAULT_STATE };
+    let state = { ...DEFAULT_STATE };
     state.user = { ...DEFAULT_STATE.user };
     state.isAuthenticated = false;
 
@@ -36,11 +36,11 @@
         localStorage.removeItem(STATE_KEY);
         return;
       }
-      const { user: _user, isAuthenticated: _isAuthenticated, ...stateForDemo } = state;
-      localStorage.setItem(STATE_KEY, JSON.stringify(stateForDemo));
+      const { user: _user, isAuthenticated: _isAuthenticated, ...anonymousState } = state;
+      localStorage.setItem(STATE_KEY, JSON.stringify(anonymousState));
     }
 
-    // Remove any profile data left by older versions of the local demo state.
+    // Reset guest state and discard any old local demo profile or progress.
     saveState();
 
     /* ==========================================================================

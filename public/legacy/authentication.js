@@ -64,26 +64,6 @@
       }
     }
 
-    function loginDemo() {
-      if (document.getElementById('login-access-type')?.value === 'professor') {
-        showLoginAccessError('A conta Demo é de aluno. Selecione Portal do Aluno ou entre com uma conta de professor autorizada.');
-        return;
-      }
-      showLoginAccessError('');
-      state.user = {
-        name: "Ana Silva",
-        email: "ana.silva@exemplo.com",
-        bio: "Estudante apaixonada por inclusão e Libras.",
-        role: 'aluno',
-        level: "Nível 1 - Aprendiz de Sinais",
-        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80",
-        notificationsEnabled: true
-      };
-      state.isAuthenticated = true;
-      saveState();
-      showToast('Bem-vinda, Ana Silva! Acesso Demo liberado.', 'success');
-      navigateTo('dashboard');
-    }
 
     function setLoginAccessType(tipo) {
       if (!['aluno', 'professor'].includes(tipo)) return;
