@@ -240,18 +240,41 @@
       const name = document.getElementById('signup-name').value.trim().replace(/\s+/g, ' ');
       const email = document.getElementById('signup-email').value.trim();
       const password = document.getElementById('signup-pass').value;
+      let contaCriada = false;
       try {
         await window.aprendaApi.request('/usuarios', {
           method: 'POST',
           body: { nome: name, email, senha: password },
         });
-        showToast('Conta criada. Entre com seu e-mail e senha.', 'success');
-        navigateTo('login');
-        window.setTimeout(() => {
-          const loginEmail = document.getElementById('login-email');
-          if (loginEmail) loginEmail.value = email;
-        }, 0);
+        contaCriada = true;
+        const sessao = await window.aprendaApi.request('/usuarios/login', {
+          method: 'POST',
+          body: { email, senha: password },
+        });
+        window.aprendaApi.setAccessToken(sessao.accessToken);
+        window.setAuthenticatedUserFromApi(sessao.usuario);
+
+        const resultados = await Promise.allSettled([
+          window.aprendaApi.request('/usuarios/me/progresso'),
+          window.aprendaApi.request('/usuarios/me/analytics'),
+          window.aprendaApi.request('/usuarios/me/presencas'),
+        ]);
+        if (resultados[0].status === 'fulfilled') window.setProgressFromApi(resultados[0].value);
+        if (resultados[1].status === 'fulfilled') window.setAnalyticsFromApi(resultados[1].value);
+        if (resultados[2].status === 'fulfilled') window.setAttendanceFromApi(resultados[2].value);
+
+        showToast(`Bem-vindo(a), ${sessao.usuario.nome}!`, 'success');
+        navigateTo(sessao.usuario.papel === 'professor' ? 'painel-professor' : 'dashboard');
       } catch (error) {
+        if (contaCriada) {
+          showToast('Conta criada, mas não foi possível iniciar a sessão. Entre com seu e-mail e senha.', 'warning');
+          navigateTo('login');
+          window.setTimeout(() => {
+            const loginEmail = document.getElementById('login-email');
+            if (loginEmail) loginEmail.value = email;
+          }, 0);
+          return;
+        }
         showToast(error.message || 'Não foi possível criar a conta.', 'warning');
       }
     }
