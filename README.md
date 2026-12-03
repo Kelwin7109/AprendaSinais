@@ -1,32 +1,30 @@
-﻿# Aprenda Sinais em React
+# Aprenda Sinais
 
-## Como executar
+Front-end React/Vite do Aprenda Sinais. O backend FastAPI fica na pasta `backend/` deste projeto e será publicado pelo repositório separado `AprendaSinais-Backend`.
 
-1. Instale o Node.js.
-2. Na pasta do projeto, execute `npm install`.
-3. Execute `npm run dev` e abra o endereço informado pelo Vite.
+## Executar localmente
 
-## Gerar e conferir a versão de produção
+Instale Node.js e Python 3.12. Configure o backend seguindo o README da pasta dele; ele inicia na porta 8001. Depois, nesta pasta do front-end:
 
-1. Execute `npm run build` para gerar os arquivos otimizados na pasta `dist/`.
-2. Execute `npm run preview` para abrir uma prévia local dessa versão.
+```powershell
+npm install
+Copy-Item .env.example .env.local
+npm run dev
+```
 
-## Organização
+O Vite normalmente inicia em `http://localhost:5173`. `VITE_API_URL` no `.env.local` deve apontar para `http://localhost:8001`. Se mudar a origem/porta do front, acrescente-a a `FRONTEND_ORIGINS` no `.env` do backend e reinicie a API.
 
-- `index.html`: único documento HTML de entrada do Vite, com metadados e carregamento das bibliotecas externas.
-- `src/App.jsx`: montagem da aplicação.
-- `src/layouts/SiteLayout.jsx`: estrutura compartilhada do site.
-- `src/routes/AppRoutes.jsx`: seleção da página ativa.
-- `src/pages/`: um componente React para cada tela.
-- `src/components/`: cabeçalho público, overlays e componente de conteúdo.
-- `src/data.js`: etapas do curso e catálogo de e-books.
-- `src/styles.css`: tokens globais de cores, tipografia, cantos, sombras e acessibilidade.
-- `src/styles/`: módulos CSS dos componentes.
-- `public/legacy/`: lógica e templates das páginas, carregados para preservar as ações atuais da plataforma.
+## Integração com a API
 
-Tailwind CSS, Chart.js e Lucide continuam carregados por CDN, como no HTML original.
+Cadastro, login, consulta/edição de perfil, progresso de etapas, tentativas, analytics e registro de presença usam a API quando há uma sessão autenticada. O front mantém somente o JWT da sessão no `localStorage` e o envia em `Authorization: Bearer ...`; um `401` remove o token e encerra a sessão. O segredo JWT e as credenciais do banco ficam somente no `.env` do backend; nunca coloque esses valores em variáveis `VITE_*`.
 
-## Autenticação demonstrativa
+Cursos e e-books continuam definidos em `src/data.js`, sem catálogo na API. Câmera, chat e transmissão ao vivo são demonstrativos. A recuperação de senha usa Resend; o backend precisa ter `RESEND_API_KEY` e um remetente autorizado em seu `.env`. Veja o contrato atual em `docs/contrato-backend.md`.
 
-Login e cadastro são simulações de front-end: não validam credenciais nem criam contas reais. O progresso e alguns dados são armazenados no `localStorage` deste navegador. Recuperação por e-mail não está disponível sem um serviço de autenticação.
+## Build
 
+```powershell
+npm run build
+npm run preview
+```
+
+Arquivos gerados são salvos em `dist/`. O Tailwind CSS, Chart.js e Lucide carregados por CDN e scripts legados de `public/legacy/` preservam as funcionalidades já existentes.

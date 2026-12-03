@@ -31,11 +31,22 @@ window.openLiveRoom = (title, teacher) => {
   }));
 };
 
-window.initializeLiveClasses = () => {
+window.initializeLiveClasses = async () => {
   const tableBody = document.getElementById('live-attendance-summary-body');
   if (!tableBody) return;
 
-  const records = readLiveAttendance();
+  let records = readLiveAttendance();
+  if (window.aprendaApi?.getAccessToken()) {
+    try {
+      records = await window.aprendaApi.request('/usuarios/me/presencas');
+      window.aprendaSinaisAttendance = records;
+    } catch (error) {
+      showToast(error.message || 'Não foi possível carregar as presenças.', 'warning');
+    }
+  } else if (Array.isArray(window.aprendaSinaisAttendance)) {
+    records = window.aprendaSinaisAttendance;
+  }
+
   if (records.length === 0) {
     tableBody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-500">Ainda não há presenças registradas.</td></tr>';
     return;
@@ -43,9 +54,9 @@ window.initializeLiveClasses = () => {
 
   tableBody.innerHTML = records.map((record) => `
     <tr>
-      <td class="p-2.5 font-semibold text-slate-800">${escapeLiveText(record.classTitle)}<span class="mt-1 block text-[10px] font-normal text-slate-500">${escapeLiveText(record.date)}</span></td>
-      <td class="p-2.5 font-mono">${escapeLiveText(record.entry)}</td>
-      <td class="p-2.5 font-mono font-bold text-brand-700">${formatLiveDuration(Number(record.durationSec) || 0)}</td>
+      <td class="p-2.5 font-semibold text-slate-800">${escapeLiveText(record.classTitle || record.tituloAula)}<span class="mt-1 block text-[10px] font-normal text-slate-500">${escapeLiveText(record.date || new Date(record.entradaEm).toLocaleDateString('pt-BR'))}</span></td>
+      <td class="p-2.5 font-mono">${escapeLiveText(record.entry || new Date(record.entradaEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))}</td>
+      <td class="p-2.5 font-mono font-bold text-brand-700">${formatLiveDuration(Number(record.durationSec ?? record.duracaoSegundos) || 0)}</td>
     </tr>
   `).join('');
 };

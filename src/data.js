@@ -207,11 +207,13 @@ export const EBOOKS_DATA = [
       {
         id: 1,
         title: "Guia Ilustrado do Alfabeto Dactilológico",
-        pages: "24 páginas",
-        author: "Profª. Maria Clara Santos",
-        desc: "Ilustrações em altíssima resolução de todos os fonemas manuais da Libras.",
-        topics: ["História do alfabeto manual", "Ângulos corretos de visualização", "Exercícios de agilidade para os dedos"],
-        sampleContent: "Este e-book serve como um mapa visual rápido. A dactilologia é essencial para estabelecer pontes de comunicação imediatas quando novos vocábulos surgem na conversação."
+        pages: "8 páginas",
+        author: "Prof. Leandro Cirino",
+        desc: "Manual prático de configuração de mãos, orientação espacial, movimento e técnicas de leitura receptiva dos fonemas manuais da Língua Brasileira de Sinais.",
+
+        pdfUrl: `${import.meta.env.BASE_URL}ebooks/guia-alfabeto-dactilologico.pdf`,
+        topics: ["O papel da dactilologia na Libras", "Parâmetros de configuração, orientação e movimento", "Alfabeto manual de A a Z e Ç", "Leitura receptiva e exercícios de soletração"],
+        sampleContent: "O guia apresenta o alfabeto dactilológico, explica configurações de mão, orientação espacial e movimento, e traz exercícios para praticar a leitura receptiva e a soletração manual."
       },
       {
         id: 2,

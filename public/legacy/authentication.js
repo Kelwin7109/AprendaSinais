@@ -2,11 +2,79 @@
        AUTHENTICATION & FORM HANDLERS
        ========================================================================== */
 
+    let selectedProfilePhoto = null;
+
+    function setProfilePhotoMessage(message, isError = false) {
+      const output = document.getElementById('profile-photo-message');
+      if (!output) return;
+      output.textContent = message;
+      output.classList.toggle('hidden', !message);
+      output.classList.toggle('text-rose-700', isError);
+      output.classList.toggle('text-emerald-700', !isError);
+    }
+
+    function handleProfilePhotoPreview(event) {
+      const file = event.target.files?.[0];
+      const preview = document.getElementById('profile-avatar-preview');
+      selectedProfilePhoto = null;
+      setProfilePhotoMessage('');
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        event.target.value = '';
+        setProfilePhotoMessage('Selecione PNG, JPG ou WebP de até 5 MB.', true);
+        return;
+      }
+      selectedProfilePhoto = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!preview || typeof reader.result !== 'string') return;
+        preview.innerHTML = `<img src="${reader.result}" alt="Prévia da foto de perfil" class="h-full w-full object-cover">`;
+      };
+      reader.onerror = () => setProfilePhotoMessage('Não foi possível abrir esta imagem.', true);
+      reader.readAsDataURL(file);
+    }
+
+    async function handleProfilePhotoUpload() {
+      if (!selectedProfilePhoto) {
+        setProfilePhotoMessage('Escolha uma imagem antes de salvar.', true);
+        return;
+      }
+      const button = document.querySelector('#profile-photo-file')?.parentElement?.querySelector('button');
+      if (button) button.disabled = true;
+      setProfilePhotoMessage('Enviando imagem…');
+      try {
+        const imagemBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Imagem inválida.'));
+          reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+          reader.readAsDataURL(selectedProfilePhoto);
+        });
+        const usuario = await window.aprendaApi.request('/usuarios/me/foto', {
+          method: 'POST',
+          body: { imagemBase64 },
+        });
+        window.setAuthenticatedUserFromApi(usuario);
+        selectedProfilePhoto = null;
+        window.navigateTo('perfil');
+        window.showToast?.('Foto de perfil atualizada.', 'success');
+      } catch (error) {
+        setProfilePhotoMessage(error.message || 'Não foi possível salvar a foto.', true);
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
     function loginDemo() {
+      if (document.getElementById('login-access-type')?.value === 'professor') {
+        showLoginAccessError('A conta Demo é de aluno. Selecione Portal do Aluno ou entre com uma conta de professor autorizada.');
+        return;
+      }
+      showLoginAccessError('');
       state.user = {
         name: "Ana Silva",
         email: "ana.silva@exemplo.com",
         bio: "Estudante apaixonada por inclusão e Libras.",
+        role: 'aluno',
         level: "Nível 1 - Aprendiz de Sinais",
         avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80",
         notificationsEnabled: true
@@ -17,23 +85,78 @@
       navigateTo('dashboard');
     }
 
-    function handleLogin(e) {
+    function setLoginAccessType(tipo) {
+      if (!['aluno', 'professor'].includes(tipo)) return;
+      const isTeacher = tipo === 'professor';
+      const studentButton = document.getElementById('login-type-student');
+      const teacherButton = document.getElementById('login-type-teacher');
+      const selection = document.getElementById('login-access-type');
+      if (!studentButton || !teacherButton || !selection) return;
+
+      selection.value = tipo;
+      studentButton.setAttribute('aria-pressed', String(!isTeacher));
+      teacherButton.setAttribute('aria-pressed', String(isTeacher));
+      studentButton.className = isTeacher
+        ? 'rounded-xl px-3 py-3 text-xs font-bold text-slate-600 transition hover:bg-white/70'
+        : 'rounded-xl bg-white px-3 py-3 text-xs font-extrabold text-brand-800 shadow-sm ring-1 ring-brand-200 transition';
+      teacherButton.className = isTeacher
+        ? 'rounded-xl bg-white px-3 py-3 text-xs font-extrabold text-brand-800 shadow-sm ring-1 ring-brand-200 transition'
+        : 'rounded-xl px-3 py-3 text-xs font-bold text-slate-600 transition hover:bg-white/70';
+      showLoginAccessError('');
+    }
+
+    function showLoginAccessError(message) {
+      const error = document.getElementById('login-access-error');
+      if (!error) return;
+      error.textContent = message;
+      error.classList.toggle('hidden', !message);
+    }
+
+    async function handleLogin(e) {
       e.preventDefault();
       const form = e.currentTarget;
       validateLoginField('email');
       validateLoginField('pass');
       if (!form.reportValidity()) return;
-      state.isAuthenticated = true;
-      state.user.email = document.getElementById('login-email').value.trim();
-      saveState();
-      showToast('Acesso de demonstração liberado. As credenciais não são verificadas.', 'info');
-      navigateTo('dashboard');
+      try {
+        const sessao = await window.aprendaApi.request('/usuarios/login', {
+          method: 'POST',
+          body: {
+            email: document.getElementById('login-email').value.trim(),
+            senha: document.getElementById('login-pass').value,
+          },
+        });
+        const tipoSelecionado = document.getElementById('login-access-type')?.value || 'aluno';
+        const papelCadastrado = sessao.usuario?.papel || 'aluno';
+        if (tipoSelecionado !== papelCadastrado) {
+          const portalSelecionado = tipoSelecionado === 'professor' ? 'Professor' : 'Aluno';
+          const portalCadastrado = papelCadastrado === 'professor' ? 'professor' : 'aluno';
+          showLoginAccessError(`O Portal do ${portalSelecionado} não corresponde a esta conta. Ela está cadastrada como ${portalCadastrado}. Altere o portal ou use a conta correta.`);
+          return;
+        }
+        showLoginAccessError('');
+        window.aprendaApi.setAccessToken(sessao.accessToken);
+        window.setAuthenticatedUserFromApi(sessao.usuario);
+        const resultados = await Promise.allSettled([
+          window.aprendaApi.request('/usuarios/me/progresso'),
+          window.aprendaApi.request('/usuarios/me/analytics'),
+        ]);
+        if (resultados[0].status === 'fulfilled') window.setProgressFromApi(resultados[0].value);
+        if (resultados[1].status === 'fulfilled') window.setAnalyticsFromApi(resultados[1].value);
+        showToast(`Bem-vinda, ${sessao.usuario.nome}!`, 'success');
+        navigateTo(sessao.usuario.papel === 'professor' ? 'painel-professor' : 'dashboard');
+      } catch (error) {
+        showToast(error.message || 'Não foi possível entrar na conta.', 'warning');
+      }
     }
 
     function validateLoginField(field) {
       const input = document.getElementById(field === 'email' ? 'login-email' : 'login-pass');
       const error = document.getElementById(field === 'email' ? 'login-email-error' : 'login-pass-error');
       if (!input || !error) return true;
+      // Clear a previous custom error before checking built-in validity.
+      // Otherwise validity.valid stays false after the email is corrected.
+      input.setCustomValidity('');
       const message = !input.value.trim()
         ? (field === 'email' ? 'Informe seu e-mail.' : 'Informe sua senha.')
         : (field === 'email' && !input.validity.valid ? 'Digite um endereço de e-mail válido.' : '');
@@ -85,12 +208,23 @@
       if (!panel.classList.contains('hidden')) recoveryEmail?.focus();
     }
 
-    function handlePasswordRecovery(e) {
+    async function handlePasswordRecovery(e) {
       e.preventDefault();
       if (!e.currentTarget.reportValidity()) return;
       const message = document.getElementById('recovery-message');
-      message.textContent = 'A recuperação de senha por e-mail exige um serviço de autenticação e não está disponível nesta demonstração.';
-      showToast('Recuperação de senha indisponível no modo demonstração.', 'info');
+      const email = document.getElementById('recovery-email').value.trim();
+      message.textContent = 'Enviando a solicitação...';
+      try {
+        const result = await window.aprendaApi.request('/usuarios/recuperar-senha', {
+          method: 'POST',
+          body: { email },
+        });
+        message.textContent = result.mensagem;
+        showToast('Se houver uma conta, o link será enviado por e-mail.', 'success');
+      } catch (error) {
+        message.textContent = error.message || 'Não foi possível solicitar a redefinição agora.';
+        showToast(message.textContent, 'warning');
+      }
     }
 
     function validateSignupField(field) {
@@ -118,35 +252,65 @@
       return !message;
     }
 
-    function handleSignup(e) {
+    async function handleSignup(e) {
       e.preventDefault();
       ['name', 'email', 'pass', 'confirm'].forEach(validateSignupField);
       if (!e.currentTarget.reportValidity()) return;
 
       const name = document.getElementById('signup-name').value.trim().replace(/\s+/g, ' ');
       const email = document.getElementById('signup-email').value.trim();
-      state.user.name = name;
-      state.user.email = email;
-      state.isAuthenticated = true;
-      saveState();
-      showToast('Cadastro simulado. Os dados ficam somente neste navegador; nenhuma conta real foi criada.', 'info');
-      navigateTo('dashboard');
+      const password = document.getElementById('signup-pass').value;
+      try {
+        await window.aprendaApi.request('/usuarios', {
+          method: 'POST',
+          body: { nome: name, email, senha: password },
+        });
+        showToast('Conta criada. Entre com seu e-mail e senha.', 'success');
+        navigateTo('login');
+        window.setTimeout(() => {
+          const loginEmail = document.getElementById('login-email');
+          if (loginEmail) loginEmail.value = email;
+        }, 0);
+      } catch (error) {
+        showToast(error.message || 'Não foi possível criar a conta.', 'warning');
+      }
     }
 
     function handleLogout() {
-      state.isAuthenticated = false;
-      saveState();
+      window.aprendaApi?.clearAccessToken();
+      window.clearAuthenticatedUserFromApi?.();
       showToast('Sessão encerrada com segurança.', 'info');
       navigateTo('home');
     }
 
-    function handleSaveProfile(e) {
+    async function handleSaveProfile(e) {
       e.preventDefault();
-      state.user.name = document.getElementById('profile-name').value;
-      state.user.email = document.getElementById('profile-email').value;
-      state.user.bio = document.getElementById('profile-bio').value;
-
-      saveState();
-      showToast('Perfil atualizado com sucesso!', 'success');
-      navigateTo('perfil');
+      const senhaAtual = document.getElementById('profile-current-password').value;
+      const novaSenha = document.getElementById('profile-new-password').value;
+      if (Boolean(senhaAtual) !== Boolean(novaSenha)) {
+        showToast('Preencha a senha atual e a nova senha para trocar sua senha.', 'warning');
+        return;
+      }
+      try {
+        const dados = {
+          nome: document.getElementById('profile-name').value,
+          email: document.getElementById('profile-email').value,
+          bio: document.getElementById('profile-bio').value,
+        };
+        if (senhaAtual && novaSenha) {
+          dados.senhaAtual = senhaAtual;
+          dados.novaSenha = novaSenha;
+        }
+        const usuario = await window.aprendaApi.request('/usuarios/me', {
+          method: 'PATCH',
+          body: dados,
+        });
+        window.setAuthenticatedUserFromApi(usuario);
+        document.getElementById('profile-current-password').value = '';
+        document.getElementById('profile-new-password').value = '';
+        showToast('Perfil atualizado com sucesso!', 'success');
+        navigateTo('perfil');
+      } catch (error) {
+        showToast(error.message || 'Não foi possível atualizar o perfil.', 'warning');
+      }
     }

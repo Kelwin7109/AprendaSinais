@@ -10,10 +10,14 @@
         new Chart(weeklyCtx, {
           type: 'line',
           data: {
-            labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+            labels: Array.from({ length: 7 }, (_, index) => {
+              const day = new Date();
+              day.setDate(day.getDate() - 6 + index);
+              return day.toLocaleDateString('pt-BR', { weekday: 'short' });
+            }),
             datasets: [{
               label: 'Minutos Estudados',
-              data: [20, 35, 15, 45, 30, 50, 30],
+            data: state.weeklyStudyMinutes || [0, 0, 0, 0, 0, 0, 0],
               borderColor: '#2563eb',
               backgroundColor: 'rgba(37, 99, 235, 0.1)',
               fill: true,
@@ -48,7 +52,6 @@
         });
       }
     }
-
     /* ==========================================================================
        INITIAL LOAD BOOTSTRAP
        ========================================================================== */

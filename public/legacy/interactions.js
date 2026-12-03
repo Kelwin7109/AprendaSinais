@@ -2,8 +2,11 @@
        MODALS INTERACTION HANDLERS (STAGE STUDY VIEW & EBOOKS)
        ========================================================================== */
 
+    let etapaDoExercicioAtual = null;
+
     function openStageModal(stepId) {
       const step = COURSE_STEPS.find(s => s.id === stepId) || COURSE_STEPS[0];
+      etapaDoExercicioAtual = step.id;
       const modal = document.getElementById('stage-modal');
       const content = document.getElementById('stage-modal-content');
 
@@ -84,11 +87,23 @@
       document.getElementById('stage-modal').classList.add('hidden');
     }
 
-    function checkStageExercise(selected, correct) {
+    async function checkStageExercise(selected, correct) {
+      const acertou = selected === correct;
+      if (window.aprendaApi?.getAccessToken()) {
+        try {
+          const analytics = await window.aprendaApi.request('/usuarios/me/tentativas', {
+            method: 'POST',
+            body: { etapaId: etapaDoExercicioAtual, acertou },
+          });
+          window.setAnalyticsFromApi?.(analytics);
+        } catch (error) {
+          showToast(error.message || 'Não foi possível salvar sua tentativa.', 'warning');
+        }
+      }
       const fb = document.getElementById('exercise-feedback');
       fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
 
-      if (selected === correct) {
+      if (acertou) {
         fb.classList.add('bg-emerald-100', 'text-emerald-900');
         fb.innerHTML = "✨ Resposta correta! Excelente atenção aos detalhes.";
         showToast('Exercício respondido com sucesso!', 'success');
@@ -98,7 +113,21 @@
       }
     }
 
-    function completeCurrentStage(stepId) {
+    async function completeCurrentStage(stepId) {
+      if (window.aprendaApi?.getAccessToken()) {
+        const step = COURSE_STEPS.find(item => item.id === stepId);
+        const minutos = Number.parseInt(step?.duration, 10) || 0;
+        try {
+          const progresso = await window.aprendaApi.request(`/usuarios/me/progresso/etapas/${stepId}/concluir`, {
+            method: 'POST',
+            body: { minutosEstudados: minutos },
+          });
+          window.setProgressFromApi?.(progresso);
+        } catch (error) {
+          showToast(error.message || 'Não foi possível salvar seu progresso.', 'warning');
+          return;
+        }
+      } else {
       if (!state.completedSteps.includes(stepId)) {
         state.completedSteps.push(stepId);
       }
@@ -108,6 +137,7 @@
       }
 
       saveState();
+      }
       closeStageModal();
       showToast(`Etapa ${stepId} concluída com sucesso!`, 'success');
       navigateTo('dashboard');
@@ -119,6 +149,9 @@
 
       const modal = document.getElementById('ebook-modal');
       const content = document.getElementById('ebook-modal-content');
+      const downloadAction = ebook.pdfUrl
+        ? `<a href="${ebook.pdfUrl}" download class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold px-4 py-2 rounded-xl text-xs border border-brand-200 transition flex items-center space-x-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>Baixar PDF Completo</span></a>`
+        : `<button onclick="showToast('Prévia do material disponível na biblioteca.', 'info')" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold px-4 py-2 rounded-xl text-xs border border-brand-200 transition flex items-center space-x-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>Baixar PDF Completo</span></button>`;
 
       content.innerHTML = `
         <div class="space-y-4">
@@ -126,23 +159,14 @@
           <h2 class="text-2xl font-black text-slate-900 hc-text">${ebook.title}</h2>
           <p class="text-xs text-slate-500 font-semibold">Autor: ${ebook.author} • ${ebook.pages}</p>
           <hr class="border-slate-100">
-
           <div class="text-xs text-slate-700 space-y-3 leading-relaxed">
             <p>${ebook.sampleContent}</p>
-            <h4 class="font-bold text-slate-900 pt-2">Tópicos Abordados neste E-book:</h4>
-            <ul class="list-disc pl-5 space-y-1">
-              ${ebook.topics.map(t => `<li>${t}</li>`).join('')}
-            </ul>
+            <h4 class="font-bold text-slate-900 pt-2">Tópicos abordados neste e-book:</h4>
+            <ul class="list-disc pl-5 space-y-1">${ebook.topics.map(topic => `<li>${topic}</li>`).join('')}</ul>
           </div>
-
           <div class="pt-4 flex justify-between items-center border-t border-slate-100">
-            <button onclick="showToast('Simulação de Download do PDF iniciada!', 'info')" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold px-4 py-2 rounded-xl text-xs border border-brand-200 transition flex items-center space-x-1.5">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Baixar PDF Completo</span>
-            </button>
-            <button onclick="closeEbookModal()" class="bg-brand-600 text-white font-bold px-5 py-2 rounded-xl text-xs shadow-md">
-              Fechar Leitor
-            </button>
+            ${downloadAction}
+            <button onclick="closeEbookModal()" class="bg-brand-600 text-white font-bold px-5 py-2 rounded-xl text-xs shadow-md">Fechar Leitor</button>
           </div>
         </div>
       `;
@@ -150,7 +174,6 @@
       modal.classList.remove('hidden');
       lucide.createIcons();
     }
-
     function closeEbookModal() {
       document.getElementById('ebook-modal').classList.add('hidden');
     }

@@ -9,6 +9,8 @@ import EbooksPage from '../pages/EbooksPage';
 import AnalyticsPage from '../pages/AnalyticsPage';
 import ProfilePage from '../pages/ProfilePage';
 import LiveClassesPage from '../pages/LiveClassesPage';
+import ResetPasswordPage from '../pages/ResetPasswordPage';
+import TeacherClassesPage from '../pages/TeacherClassesPage';
 
 const routes = {
   home: HomePage,
@@ -21,18 +23,31 @@ const routes = {
   analytics: AnalyticsPage,
   perfil: ProfilePage,
   'aulas-aovivo': LiveClassesPage,
+  'redefinir-senha': ResetPasswordPage,
+  'painel-professor': TeacherClassesPage,
 };
 
 export default function AppRoutes() {
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState(() => window.location.pathname === '/redefinir-senha' ? 'redefinir-senha' : 'home');
+  const [ready, setReady] = useState(false);
   const Page = routes[page] ?? HomePage;
 
   useEffect(() => {
     const handleNavigation = (event) => setPage(event.detail);
     window.addEventListener('aprenda-sinais:navigate', handleNavigation);
-    window.initializeAprendaSinais?.();
-    return () => window.removeEventListener('aprenda-sinais:navigate', handleNavigation);
+    let active = true;
+    Promise.resolve(window.aprendaSinaisSessionReady)
+      .finally(() => {
+        if (active) {
+          window.initializeAprendaSinais?.();
+          setReady(true);
+        }
+      });
+    return () => {
+      active = false;
+      window.removeEventListener('aprenda-sinais:navigate', handleNavigation);
+    };
   }, []);
 
-  return <Page />;
+  return ready ? <Page /> : <main className="p-8 text-center text-slate-600">Carregando sua conta...</main>;
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CameraOff, Hand, MessageCircle, Mic, MicOff, Send, UserCheck, Video, VideoOff } from 'lucide-react';
+import { ArrowLeft, CameraOff, Hand, MessageCircle, Mic, MicOff, Send, UserCheck, Video, VideoOff } from 'lucide-react';
 
 const attendanceKey = 'aprenda_sinais_attendance';
 
@@ -174,12 +174,24 @@ export default function LiveClassroomPortal() {
       status: 'Presente'
     };
 
-    try {
-      localStorage.setItem(attendanceKey, JSON.stringify([record, ...readAttendance()]));
-    } catch {
-      // The room can still close when storage is unavailable.
+    if (window.aprendaApi?.getAccessToken()) {
+      window.aprendaApi.request('/usuarios/me/presencas', {
+        method: 'POST',
+        body: {
+          tituloAula: session.title,
+          professor: session.teacher,
+          duracaoSegundos: durationSec,
+        },
+      }).then(() => window.initializeLiveClasses?.())
+        .catch((error) => window.showToast?.(error.message || 'Não foi possível salvar a presença.', 'warning'));
+    } else {
+      try {
+        localStorage.setItem(attendanceKey, JSON.stringify([record, ...readAttendance()]));
+      } catch {
+        // The room can still close when storage is unavailable.
+      }
+      window.initializeLiveClasses?.();
     }
-    window.initializeLiveClasses?.();
     window.dispatchEvent(new CustomEvent('aprenda-sinais:attendance-updated', { detail: record }));
     setStream(null);
     setSession(null);
@@ -216,7 +228,10 @@ export default function LiveClassroomPortal() {
           <p role="timer" aria-live="off" className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300">
             <UserCheck aria-hidden="true" className="mr-1 inline-block h-4 w-4" /> Presença Ativa · Tempo em tela: <span className="font-mono text-white">{formatTime(elapsedSeconds)}</span>
           </p>
-          <button type="button" onClick={leaveRoom} className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold transition hover:bg-rose-500">Sair da sala</button>
+          <button type="button" onClick={leaveRoom} className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold transition hover:bg-rose-500">
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Voltar às aulas
+          </button>
         </div>
       </header>
 

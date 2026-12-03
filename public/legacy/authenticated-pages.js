@@ -2,6 +2,17 @@
        AUTHENTICATED AREA: FIXED SIDEBAR + TOP HEADER + CONTENT AREA
        ========================================================================== */
 
+    function renderUserAvatar(extraClasses, label, elementId = '') {
+      const photo = state.user.avatar;
+      const nameParts = String(state.user.name || '').trim().split(/\s+/).filter(Boolean);
+      const initials = nameParts.slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase() || 'U';
+      const idAttribute = elementId ? ` id="${elementId}"` : '';
+      const content = photo
+        ? `<img src="${photo}" alt="" class="h-full w-full object-cover">`
+        : `<span aria-hidden="true">${initials}</span>`;
+      return `<div${idAttribute} role="img" aria-label="${label}" class="${extraClasses} inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 font-bold text-brand-700">${content}</div>`;
+    }
+
     function renderAuthenticatedDashboardLayout(subPage) {
       return `
         <div class="flex-grow flex flex-col md:flex-row min-h-[calc(100vh-40px)] bg-slate-100 hc-bg">
@@ -27,13 +38,13 @@
                 </div>
                 <div>
                   <span class="text-lg font-black text-white tracking-tight">Aprenda<span class="text-brand-400">Sinais</span></span>
-                  <span class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">Painel do Aluno</span>
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">${state.user.role === 'professor' ? 'Painel do Professor' : 'Painel do Aluno'}</span>
                 </div>
               </div>
 
               <!-- User Profile Summary Card -->
               <div class="p-3.5 bg-slate-800/80 rounded-2xl flex items-center space-x-3 border border-slate-700/80">
-                <img src="${state.user.avatar}" class="w-10 h-10 rounded-full object-cover border-2 border-brand-500 shadow" alt="Avatar">
+                ${renderUserAvatar('w-10 h-10 border-2 border-brand-500 shadow', 'Foto de perfil')}
                 <div class="overflow-hidden">
                   <p class="text-xs font-bold text-white truncate">${state.user.name}</p>
                   <p class="text-[10px] text-brand-400 truncate font-semibold">${state.user.level}</p>
@@ -54,6 +65,7 @@
                   <span class="flex items-center space-x-3"><i data-lucide="video" class="w-4 h-4"></i><span>Aulas ao Vivo</span></span>
                   <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-black text-white">LIVE</span>
                 </button>
+                ${state.user.role === 'professor' ? `<button onclick="navigateTo('painel-professor')" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold transition ${subPage === 'painel-professor' ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/25' : 'hover:bg-slate-800/80 text-slate-400 hover:text-white'}"><i data-lucide="calendar-cog" class="w-4 h-4"></i><span>Gerenciar aulas</span></button>` : ''}
                 <button onclick="navigateTo('ebooks')" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs font-bold transition ${subPage === 'ebooks' ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/25' : 'hover:bg-slate-800/80 text-slate-400 hover:text-white'}">
                   <i data-lucide="library" class="w-4 h-4"></i>
                   <span>Ebooks de Apoio</span>
@@ -81,7 +93,7 @@
           <!-- MAIN LOGGED-IN INNER CONTENT CONTAINER -->
           <div class="flex-grow flex flex-col overflow-x-hidden">
             <!-- Top Dashboard Header Bar -->
-            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between hc-bg">
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 hc-bg">
               <div class="flex items-center space-x-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Área do Aluno</span>
                 <span class="text-slate-300">/</span>
@@ -98,7 +110,7 @@
                 <div class="w-px h-6 bg-slate-200"></div>
 
                 <div class="flex items-center space-x-3">
-                  <img src="${state.user.avatar}" class="w-8 h-8 rounded-full object-cover border border-slate-300" alt="Avatar">
+                  ${renderUserAvatar('w-8 h-8 border border-slate-300 text-[10px]', 'Foto de perfil')}
                   <span class="text-xs font-bold text-slate-800 hidden sm:inline hc-text">${state.user.name}</span>
                 </div>
               </div>
@@ -171,7 +183,7 @@
                     <span class="text-[11px] font-bold uppercase tracking-wider">Tempo Estudado</span>
                     <i data-lucide="clock" class="w-4 h-4 text-brand-500"></i>
                   </div>
-                  <p class="text-2xl font-black text-slate-900 hc-text">3h 45min</p>
+                  <p class="text-2xl font-black text-slate-900 hc-text">${Math.floor(state.studyTimeMinutes / 60)}h ${state.studyTimeMinutes % 60}min</p>
                   <p class="text-[10px] text-slate-500 font-medium">Acumulado no app</p>
                 </div>
               </div>
@@ -378,7 +390,6 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 ${EBOOKS_DATA.map(ebook => `
                   <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-xl transition duration-300 hc-card">
-                    
                     <div class="bg-gradient-to-br from-brand-900 to-brand-700 p-6 text-white text-center space-y-3 relative">
                       <div class="w-12 h-12 bg-brand-800/80 rounded-2xl flex items-center justify-center mx-auto border border-brand-600">
                         <i data-lucide="book-open" class="w-6 h-6 text-brand-300"></i>
@@ -386,19 +397,16 @@
                       <h3 class="font-bold text-xs leading-snug line-clamp-2">${ebook.title}</h3>
                       <span class="inline-block text-[10px] bg-brand-950/60 px-2.5 py-0.5 rounded-full text-brand-200 font-semibold">${ebook.pages}</span>
                     </div>
-
                     <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
                       <div class="space-y-2">
                         <p class="text-xs text-slate-500 leading-relaxed line-clamp-3">${ebook.desc}</p>
                         <p class="text-[10px] font-bold text-brand-700">Autor: ${ebook.author}</p>
                       </div>
-
                       <button onclick="openEbookModal(${ebook.id})" class="w-full bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold py-2.5 rounded-xl border border-brand-200 text-xs transition flex items-center justify-center space-x-1.5">
                         <i data-lucide="eye" class="w-4 h-4"></i>
                         <span>Visualizar E-book</span>
                       </button>
                     </div>
-
                   </div>
                 `).join('')}
               </div>
@@ -418,7 +426,7 @@
                 <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hc-card">
                   <span class="text-[11px] font-bold uppercase text-slate-400">Precisão nos Quizzes</span>
                   <p class="text-3xl font-black text-brand-600 mt-2 hc-text">${state.exerciseAccuracy}%</p>
-                  <p class="text-xs text-emerald-600 font-semibold mt-1">Taxa de acerto elevada</p>
+                  <p class="text-xs text-emerald-600 font-semibold mt-1">${state.totalAttempts || 0} tentativas registradas</p>
                 </div>
 
                 <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hc-card">
@@ -429,7 +437,7 @@
 
                 <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hc-card">
                   <span class="text-[11px] font-bold uppercase text-slate-400">Tempo Total Dedicado</span>
-                  <p class="text-3xl font-black text-indigo-600 mt-2 hc-text">3h 45m</p>
+                  <p class="text-3xl font-black text-indigo-600 mt-2 hc-text">${Math.floor(state.studyTimeMinutes / 60)}h ${state.studyTimeMinutes % 60}m</p>
                   <p class="text-xs text-slate-500 font-medium mt-1">Acumulado na plataforma</p>
                 </div>
               </div>
@@ -463,12 +471,22 @@
 
               <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 hc-card">
                 <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 border-b border-slate-100 pb-6">
-                  <img src="${state.user.avatar}" class="w-20 h-20 rounded-full object-cover border-4 border-brand-500 shadow-lg" alt="Profile">
+                  ${renderUserAvatar('w-20 h-20 border-4 border-brand-500 shadow-lg text-xl', 'Prévia da foto de perfil', 'profile-avatar-preview')}
                   <div class="text-center sm:text-left space-y-1">
                     <h2 class="text-xl font-bold text-slate-900 hc-text">${state.user.name}</h2>
                     <p class="text-xs text-slate-500">${state.user.email}</p>
                     <span class="inline-block bg-brand-100 text-brand-800 text-xs font-extrabold px-3 py-1 rounded-full border border-brand-200">${state.user.level}</span>
                   </div>
+                </div>
+
+                <div class="rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
+                  <label for="profile-photo-file" class="block text-xs font-bold uppercase text-slate-700 mb-2">Foto de perfil</label>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <input id="profile-photo-file" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleProfilePhotoPreview(event)" class="min-w-0 flex-1 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-brand-700">
+                    <button type="button" onclick="handleProfilePhotoUpload()" class="rounded-xl bg-brand-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-brand-800">Salvar foto</button>
+                  </div>
+                  <p class="mt-2 text-[11px] text-slate-500">PNG, JPG ou WebP · até 5 MB.</p>
+                  <p id="profile-photo-message" class="mt-2 hidden text-xs" role="status" aria-live="polite"></p>
                 </div>
 
                 <form onsubmit="handleSaveProfile(event)" class="space-y-4">
@@ -486,6 +504,17 @@
                   <div>
                     <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Biografia / Apresentação</label>
                     <textarea id="profile-bio" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">${state.user.bio}</textarea>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+                    <div>
+                      <label for="profile-current-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Senha atual</label>
+                      <input type="password" id="profile-current-password" autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                      <label for="profile-new-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Nova senha</label>
+                      <input type="password" id="profile-new-password" minlength="8" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
                   </div>
 
                   <div class="pt-2 flex justify-end">

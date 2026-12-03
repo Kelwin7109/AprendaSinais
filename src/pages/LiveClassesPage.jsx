@@ -1,6 +1,6 @@
 import React from 'react';
-import LegacyPage from '../components/LegacyPage';
+import StudentLiveClassesPage from './StudentLiveClassesPage';
 
 export default function LiveClassesPage() {
-  return <LegacyPage page="aulas-aovivo" />;
+  return <StudentLiveClassesPage />;
 }
