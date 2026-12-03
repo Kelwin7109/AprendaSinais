@@ -4,18 +4,19 @@ O front-end está neste repositório e a API FastAPI está no repositório separ
 
 ## 1. Preparar o backend na Render
 
-1. O repositório informado está vazio neste momento. Envie para ele os arquivos e pastas que estão dentro da pasta local `backend/`, deixando `requirements.txt` e a pasta `app/` na raiz do repositório.
-2. Conecte `AprendaSinais-Backend` à Render, crie um PostgreSQL e um Web Service para esse repositório. Deixe **Root Directory** vazio (ou `/`), pois os arquivos do backend devem ficar na raiz do repositório.
-3. No Web Service, use **Runtime** `Python 3`, **Build Command** `pip install -r requirements.txt` e **Start Command** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-4. Configure as variáveis de ambiente do serviço:
-
-   - `DATABASE_URL`: URL interna do PostgreSQL criado na Render. Como este backend usa o driver Psycopg 3, ajuste o esquema da URL para `postgresql+psycopg://` (por exemplo, troque `postgres://` por `postgresql+psycopg://`), preservando usuário, senha, host, banco e parâmetros da URL.
+1. Conecte o repositório `AprendaSinais-Backend` à Render. Os arquivos da API ficam na raiz; deixe **Root Directory** vazio.
+2. No Web Service, use **Runtime** `Python 3`, **Build Command** `pip install -r requirements.txt` e **Start Command** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. O arquivo `.python-version` fixa Python 3.12.
+3. Configure as variáveis de ambiente do serviço:
+   - `DATABASE_URL`: URL interna do PostgreSQL da Render, com esquema `postgresql://` (driver `psycopg2-binary`).
    - `JWT_SECRET`: segredo aleatório com pelo menos 32 caracteres. Gere um valor novo e mantenha-o apenas na Render.
    - `FRONTEND_ORIGINS`: origem Vercel do front, por exemplo `https://aprenda-sinais.vercel.app`, sem barra no final. Depois de configurar um domínio próprio, inclua-o separado por vírgula.
+   - `TEACHER_SIGNUP_CODE`: código privado forte para liberar cadastros de professor. Configure somente na Render; não coloque no front ou no Git.
    - `PASSWORD_RESET_URL`: URL completa da página de redefinição, por exemplo `https://aprenda-sinais.vercel.app/redefinir-senha`.
    - `RESEND_API_KEY` e `EMAIL_FROM`: configure se quiser habilitar recuperação de senha por e-mail. O remetente precisa estar autorizado no Resend.
 
-5. Faça o deploy e abra `https://URL-DA-API/`. A resposta deve conter `API AprendaSinais no ar.`. A documentação interativa fica em `/docs`.
+4. Faça o deploy e abra `https://URL-DA-API/`. A resposta deve conter `API AprendaSinais no ar.`. A documentação interativa fica em `/docs`.
+
+Para criar uma conta de professor, selecione **Professor** no cadastro e informe o `TEACHER_SIGNUP_CODE`. Sem o código, o cadastro continua como aluno ou é recusado quando Professor é escolhido.
 
 ## 2. Publicar o front-end na Vercel
 

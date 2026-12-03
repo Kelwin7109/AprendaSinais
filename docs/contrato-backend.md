@@ -4,7 +4,7 @@ O front-end usa a API FastAPI em `VITE_API_URL` (local: `http://localhost:8001`)
 
 ## Autenticação e erros
 
-- Cadastro: `POST /usuarios`, JSON `{ "nome": "Ana Silva", "email": "ana@example.com", "senha": "senha-com-8-ou-mais" }`.
+- Cadastro: `POST /usuarios`, JSON com `nome`, `email` e `senha`; contas comuns são alunos. Para professor, inclua `papel: "professor"` e `codigoConvite` igual a `TEACHER_SIGNUP_CODE` configurado no backend.
 - Login: `POST /usuarios/login`, JSON `{ "email": "ana@example.com", "senha": "..." }`. A resposta contém `accessToken`, `tokenType`, `expiraEm` e `usuario`.
 - O front guarda somente o token JWT da sessão no `localStorage` e o envia em chamadas protegidas como `Authorization: Bearer <token>`. Perfil e progresso da conta ficam no backend; o estado local da demonstração é limpo ao autenticar. Não há senha nem segredo JWT no front-end.
 - Se uma chamada protegida responder `401`, o cliente apaga o token e encerra a sessão no front. Se a API estiver fora do ar, o token é mantido para tentar novamente depois.
@@ -46,3 +46,7 @@ Para a recuperação de senha funcionar, configure no backend `RESEND_API_KEY`, 
 O conteúdo de cursos e e-books ainda vem de `src/data.js`; essas telas não consultam endpoints de catálogo. A tela de aula ao vivo registra presença, mas câmera, transmissão e chat são locais/demonstrativos, sem servidor de vídeo ou chat em tempo real. Recuperação de senha por e-mail também depende de um serviço externo ainda não configurado.
 
 O endpoint atual de presença recebe a duração calculada pelo navegador ao sair da sala. Isso serve para a demonstração, mas não comprova presença; uma versão de produção deve registrar entrada e saída no servidor ou usar uma plataforma de aula com registros próprios.
+
+## Papéis de conta
+
+O cadastro cria alunos por padrão. Para uma conta de professor, envie `papel: "professor"` e `codigoConvite`; a API compara o convite com `TEACHER_SIGNUP_CODE`, configurado somente no backend. A resposta de usuário inclui `papel` para direcionar a conta ao painel adequado.

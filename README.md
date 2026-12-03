@@ -20,6 +20,8 @@ Cadastro, login, consulta/edição de perfil, progresso de etapas, tentativas, a
 
 Cursos e e-books continuam definidos em `src/data.js`, sem catálogo na API. Câmera, chat e transmissão ao vivo são demonstrativos. A recuperação de senha usa Resend; o backend precisa ter `RESEND_API_KEY` e um remetente autorizado em seu `.env`. Veja o contrato atual em `docs/contrato-backend.md`.
 
+No cadastro, as contas são de aluno por padrão. Para criar professores, configure o código privado TEACHER_SIGNUP_CODE somente na Render; quem se cadastrar como professor precisa informar esse convite.
+
 ## Build
 
 ```powershell

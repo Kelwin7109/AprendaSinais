@@ -285,6 +285,18 @@
 
                   <form onsubmit="handleSignup(event)" class="space-y-4">
                     <div>
+                      <label for="signup-role" class="block text-xs font-bold uppercase text-slate-700 mb-1">Tipo de conta</label>
+                      <select id="signup-role" onchange="toggleSignupRole()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <option value="aluno">Aluno</option>
+                        <option value="professor">Professor (requer convite)</option>
+                      </select>
+                    </div>
+                    <div id="signup-teacher-code-wrap" class="hidden">
+                      <label for="signup-teacher-code" class="block text-xs font-bold uppercase text-slate-700 mb-1">Código de convite para professor</label>
+                      <input type="password" id="signup-teacher-code" autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                      <p class="mt-1 text-xs text-slate-500">Solicite o código à coordenação.</p>
+                    </div>
+                    <div>
                       <label for="signup-name" class="block text-xs font-bold uppercase text-slate-700 mb-1">Nome Completo</label>
                       <input type="text" id="signup-name" placeholder="Seu nome" autocomplete="name" minlength="5" required aria-describedby="signup-name-error" oninput="validateSignupField('name')" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                       <p id="signup-name-error" class="mt-1 text-xs text-red-600" aria-live="polite"></p>

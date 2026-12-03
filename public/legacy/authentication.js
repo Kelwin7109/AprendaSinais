@@ -178,6 +178,18 @@
       hint.textContent = level.label;
     }
 
+    function toggleSignupRole() {
+      const role = document.getElementById('signup-role')?.value || 'aluno';
+      const wrapper = document.getElementById('signup-teacher-code-wrap');
+      const codeInput = document.getElementById('signup-teacher-code');
+      const precisaDeCodigo = role === 'professor';
+      wrapper?.classList.toggle('hidden', !precisaDeCodigo);
+      if (codeInput) {
+        codeInput.required = precisaDeCodigo;
+        if (!precisaDeCodigo) codeInput.value = '';
+      }
+    }
+
     function togglePasswordRecovery() {
       const panel = document.getElementById('password-recovery');
       if (!panel) return;
@@ -240,11 +252,13 @@
       const name = document.getElementById('signup-name').value.trim().replace(/\s+/g, ' ');
       const email = document.getElementById('signup-email').value.trim();
       const password = document.getElementById('signup-pass').value;
+      const papel = document.getElementById('signup-role')?.value || 'aluno';
+      const codigoConvite = document.getElementById('signup-teacher-code')?.value || '';
       let contaCriada = false;
       try {
         await window.aprendaApi.request('/usuarios', {
           method: 'POST',
-          body: { nome: name, email, senha: password },
+          body: { nome: name, email, senha: password, papel, codigoConvite },
         });
         contaCriada = true;
         const sessao = await window.aprendaApi.request('/usuarios/login', {
