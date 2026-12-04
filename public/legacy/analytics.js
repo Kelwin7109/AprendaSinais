@@ -57,6 +57,9 @@
        ========================================================================== */
     window.getAprendaSinaisPage = (page) => ['home', 'sobre', 'login', 'cadastro'].includes(page) ? renderPublicPage(page) : renderAuthenticatedDashboardLayout(page);
     window.initializeAprendaSinais = function () {
+      if (state.isAuthenticated && state.activePage === 'home' && window.location.pathname !== '/redefinir-senha') {
+        state.activePage = state.user?.role === 'professor' ? 'painel-professor' : 'dashboard';
+      }
       if (!state.isAuthenticated && !['home', 'sobre', 'login', 'cadastro'].includes(state.activePage)) state.activePage = 'home';
       navigateTo(state.activePage || 'home');
     };
