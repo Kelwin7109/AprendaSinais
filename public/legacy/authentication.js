@@ -95,9 +95,15 @@
     async function handleLogin(e) {
       e.preventDefault();
       const form = e.currentTarget;
+      const submitButton = form.querySelector('button[type="submit"]');
+      const submitLabel = submitButton?.textContent;
       validateLoginField('email');
       validateLoginField('pass');
       if (!form.reportValidity()) return;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Entrando…';
+      }
       try {
         const sessao = await window.aprendaApi.request('/usuarios/login', {
           method: 'POST',
@@ -117,16 +123,21 @@
         showLoginAccessError('');
         window.aprendaApi.setAccessToken(sessao.accessToken);
         window.setAuthenticatedUserFromApi(sessao.usuario);
+        showToast(`Bem-vinda, ${sessao.usuario.nome}!`, 'success');
+        navigateTo(sessao.usuario.papel === 'professor' ? 'painel-professor' : 'dashboard');
         const resultados = await Promise.allSettled([
           window.aprendaApi.request('/usuarios/me/progresso'),
           window.aprendaApi.request('/usuarios/me/analytics'),
         ]);
         if (resultados[0].status === 'fulfilled') window.setProgressFromApi(resultados[0].value);
         if (resultados[1].status === 'fulfilled') window.setAnalyticsFromApi(resultados[1].value);
-        showToast(`Bem-vinda, ${sessao.usuario.nome}!`, 'success');
-        navigateTo(sessao.usuario.papel === 'professor' ? 'painel-professor' : 'dashboard');
       } catch (error) {
         showToast(error.message || 'Não foi possível entrar na conta.', 'warning');
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = submitLabel;
+        }
       }
     }
 
