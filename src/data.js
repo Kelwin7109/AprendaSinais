@@ -162,8 +162,37 @@ export const COURSE_STEPS = [
         category: "Vocabulário",
         desc: "Sinais para pai, mãe, filho, irmão, amigo e avós.",
         duration: "20 min",
-        status: "bloqueada",
-        content: null
+        status: "em_andamento",
+        content: {
+          summary: "Nesta etapa, você vai estudar vocabulário de família e relações pessoais em Libras, como pai, mãe, filhos, irmãos e avós. Observe cada sinal em movimento, não apenas como uma forma parada.",
+          details: "Para compreender um sinal, observe a configuração e a orientação das mãos, o local de articulação, o movimento e as expressões não-manuais. A Libras tem variações regionais; use o contexto e compare materiais de referência, sem presumir que uma única forma é universal.",
+          signTitle: "Videoaula: Família em Libras",
+          signDesc: "Assista à videoaula do Núcleo de Acessibilidade da UFSM e observe os sinais no contexto. O material original é disponibilizado no NTE Tube sob licença CC BY-NC-SA 4.0.",
+          signSvg: `<svg viewBox="0 0 240 150" class="w-48 h-36 mx-auto" role="img" aria-label="Diagrama ilustrativo de relações familiares">
+            <path d="M120 43 L70 92 M120 43 L170 92 M70 92 L45 128 M70 92 L95 128 M170 92 L145 128 M170 92 L195 128" class="fill-none stroke-brand-500" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="120" cy="36" r="20" class="fill-brand-200 stroke-brand-600" stroke-width="3"/>
+            <circle cx="65" cy="91" r="18" class="fill-amber-100 stroke-amber-500" stroke-width="3"/>
+            <circle cx="175" cy="91" r="18" class="fill-amber-100 stroke-amber-500" stroke-width="3"/>
+            <circle cx="42" cy="128" r="12" class="fill-emerald-100 stroke-emerald-600" stroke-width="3"/>
+            <circle cx="98" cy="128" r="12" class="fill-emerald-100 stroke-emerald-600" stroke-width="3"/>
+            <circle cx="142" cy="128" r="12" class="fill-emerald-100 stroke-emerald-600" stroke-width="3"/>
+            <circle cx="198" cy="128" r="12" class="fill-emerald-100 stroke-emerald-600" stroke-width="3"/>
+            <text x="120" y="12" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">RELAÇÕES</text>
+          </svg>`,
+          resourceUrl: "https://ntetube.nte.ufsm.br/v/1527518047",
+          resourceCredit: "Família Libras ON — Núcleo de Acessibilidade da UFSM / NTE Tube. Licença CC BY-NC-SA 4.0.",
+          resourceLicenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR",
+          tips: "Observe o vídeo em velocidade reduzida se precisar. Repare no movimento, na expressão e no contexto; pratique com respeito às variações regionais.",
+          exercise: {
+            question: "O que é importante observar ao aprender um sinal de relação familiar em Libras?",
+            options: [
+              "Somente uma fotografia da mão, sem considerar movimento ou contexto.",
+              "Configuração, orientação, local, movimento e expressões, considerando o contexto e possíveis variações regionais.",
+              "Substituir todos os sinais pela soletração manual."
+            ],
+            correct: 1
+          }
+        }
       },
       {
         id: 7,

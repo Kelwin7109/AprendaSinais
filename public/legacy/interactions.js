@@ -44,6 +44,7 @@
               ${step.content.signSvg}
               <h4 class="font-bold text-slate-900 text-xs hc-text">${step.content.signTitle}</h4>
               <p class="text-[11px] text-slate-500">${step.content.signDesc}</p>
+              ${step.content.resourceUrl ? `<a href="${step.content.resourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 underline">Assistir à videoaula no NTE Tube</a><p class="text-[10px] text-slate-400">${step.content.resourceCredit} <a href="${step.content.resourceLicenseUrl}" target="_blank" rel="noopener noreferrer" class="underline">Ver licença</a></p>` : ''}
             </div>
           </div>
 
