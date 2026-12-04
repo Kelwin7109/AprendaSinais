@@ -31,8 +31,8 @@
                   </div>
                   <div class="grid grid-cols-1 gap-3 border-t border-slate-200/70 pt-7 text-left sm:grid-cols-3">
                     <div class="rounded-2xl border border-white bg-white/75 p-4 shadow-sm backdrop-blur">
-                      <p class="text-2xl font-black tracking-tight text-brand-900 hc-text">+15.000</p>
-                      <p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Alunos ativos</p>
+                      <p class="text-2xl font-black tracking-tight text-brand-900 hc-text">50 alunos</p>
+                      <p class="mt-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Meta da comunidade</p>
                     </div>
                     <div class="rounded-2xl border border-white bg-white/75 p-4 shadow-sm backdrop-blur">
                       <p class="text-2xl font-black tracking-tight text-brand-900 hc-text">100%</p>
