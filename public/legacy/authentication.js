@@ -313,32 +313,38 @@
 
     async function handleSaveProfile(e) {
       e.preventDefault();
-      const senhaAtual = document.getElementById('profile-current-password').value;
-      const novaSenha = document.getElementById('profile-new-password').value;
-      if (Boolean(senhaAtual) !== Boolean(novaSenha)) {
-        showToast('Preencha a senha atual e a nova senha para trocar sua senha.', 'warning');
-        return;
-      }
       try {
         const dados = {
           nome: document.getElementById('profile-name').value,
           email: document.getElementById('profile-email').value,
           bio: document.getElementById('profile-bio').value,
         };
-        if (senhaAtual && novaSenha) {
-          dados.senhaAtual = senhaAtual;
-          dados.novaSenha = novaSenha;
-        }
         const usuario = await window.aprendaApi.request('/usuarios/me', {
           method: 'PATCH',
           body: dados,
         });
         window.setAuthenticatedUserFromApi(usuario);
-        document.getElementById('profile-current-password').value = '';
-        document.getElementById('profile-new-password').value = '';
         showToast('Perfil atualizado com sucesso!', 'success');
         navigateTo('perfil');
       } catch (error) {
         showToast(error.message || 'Não foi possível atualizar o perfil.', 'warning');
+      }
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      try {
+        await window.aprendaApi.request('/usuarios/me', {
+          method: 'PATCH',
+          body: {
+            senhaAtual: document.getElementById('profile-current-password').value,
+            novaSenha: document.getElementById('profile-new-password').value,
+          },
+        });
+        document.getElementById('profile-current-password').value = '';
+        document.getElementById('profile-new-password').value = '';
+        showToast('Senha alterada com sucesso!', 'success');
+      } catch (error) {
+        showToast(error.message || 'Não foi possível alterar a senha.', 'warning');
       }
     }

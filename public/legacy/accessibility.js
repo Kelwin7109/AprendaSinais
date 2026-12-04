@@ -26,8 +26,13 @@
     }
 
     function toggleVLibrasWidget() {
-      const widget = document.getElementById('vlibras-widget');
-      widget.classList.toggle('hidden');
+      const widgetButton = window.VLibrasWidget && window.VLibrasWidget.initBtn;
+      if (widgetButton) {
+        widgetButton.click();
+        return;
+      }
+
+      showToast('O VLibras ainda está carregando. Tente novamente em instantes.', 'error');
     }
 
     function toggleMobilePublicMenu() {

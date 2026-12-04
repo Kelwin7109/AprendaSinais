@@ -50,17 +50,20 @@
                     <div class="relative space-y-5">
                       <div class="flex items-center justify-between gap-3">
                         <div>
-                          <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-700">Sinal em destaque</p>
-                          <h2 class="mt-1 text-2xl font-black text-slate-950 hc-text">OLÁ</h2>
+                          <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-700">Sinais em destaque</p>
+                          <h2 class="mt-1 text-2xl font-black text-slate-950 hc-text">SAUDAÇÕES</h2>
                         </div>
                         <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-800">Cumprimento</span>
                       </div>
                       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-inner">
-                        <video class="aspect-[4/3] w-full object-contain" src="https://goiaslibras.educacao.go.gov.br/api/media/ines/palavras/videos/olaSm_Prog001.mp4" poster="https://goiaslibras.educacao.go.gov.br/api/media/ines/mao/cg64.jpg" controls muted playsinline preload="none" aria-label="Demonstração do sinal OLÁ em Libras"></video>
+                        <video class="aspect-video w-full object-contain" src="https://ntetube.nte.ufsm.br/repositorio/96ed4676c0a264c4de6ea6b7da6369ee/720p.mp4" controls playsinline preload="none" aria-label="Videoaula sobre saudações em Libras"></video>
                       </div>
                       <div class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="max-w-xs text-sm leading-relaxed text-slate-600">Veja o sinal em movimento e pratique com uma referência visual real.</p>
-                        <a href="https://goiaslibras.educacao.go.gov.br/sinal/ola" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 text-xs font-bold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:text-brand-900">Fonte: GoiásLibras</a>
+                        <p class="max-w-xs text-sm leading-relaxed text-slate-600">Videoaula em 720p produzida pelo Grupo de Material Didático em Libras da UFSM.</p>
+                        <div class="flex flex-wrap gap-3 text-xs font-bold">
+                          <a href="https://ntetube.nte.ufsm.br/v/1536690290" target="_blank" rel="noreferrer" class="text-brand-700 underline decoration-brand-300 underline-offset-4 hover:text-brand-900">Fonte: NTE UFSM</a>
+                          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR" target="_blank" rel="noreferrer" class="text-brand-700 underline decoration-brand-300 underline-offset-4 hover:text-brand-900">Licença CC BY-NC-SA 4.0</a>
+                        </div>
                       </div>
                     </div>
                   </article>

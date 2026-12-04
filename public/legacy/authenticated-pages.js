@@ -506,20 +506,28 @@
                     <textarea id="profile-bio" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">${state.user.bio}</textarea>
                   </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+                  <div class="pt-2 flex justify-end">
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-3 rounded-xl shadow-md text-xs transition">
+                      Salvar Alterações do Perfil
+                    </button>
+                  </div>
+                </form>
+
+                <form onsubmit="handleChangePassword(event)" class="space-y-4 border-t border-slate-100 pt-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label for="profile-current-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Senha atual</label>
-                      <input type="password" id="profile-current-password" autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                      <input type="password" id="profile-current-password" autocomplete="current-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
                     <div>
                       <label for="profile-new-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Nova senha</label>
-                      <input type="password" id="profile-new-password" minlength="8" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                      <input type="password" id="profile-new-password" minlength="8" autocomplete="new-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     </div>
                   </div>
 
                   <div class="pt-2 flex justify-end">
-                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-3 rounded-xl shadow-md text-xs transition">
-                      Salvar Alterações do Perfil
+                    <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-xl shadow-md text-xs transition">
+                      Alterar Senha
                     </button>
                   </div>
                 </form>
