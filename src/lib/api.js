@@ -1,4 +1,14 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8001').replace(/\/$/, '');
+const DEFAULT_API_BASE_URL = import.meta.env.DEV
+  ? 'http://localhost:8001'
+  : 'https://aprendasinais-backend.onrender.com';
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+const configuredApiIsLocal = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i
+  .test(configuredApiUrl || '');
+const API_BASE_URL = (
+  !import.meta.env.DEV && configuredApiIsLocal
+    ? DEFAULT_API_BASE_URL
+    : configuredApiUrl || DEFAULT_API_BASE_URL
+).replace(/\/$/, '');
 const TOKEN_KEY = 'aprenda_sinais_access_token';
 let onUnauthorized = () => {};
 
